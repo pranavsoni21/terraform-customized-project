@@ -85,7 +85,7 @@ resource "aws_security_group" "tcp-sg" {
 # AWS key pair
 resource "aws_key_pair" "tcp-kp" {
   key_name = "tcp-kp"
-  public_key = file("~/.ssh/id_rsa.pub")
+  public_key = file("id_rsa.pub")
 }
 
 # AWS EC2 instance
@@ -96,10 +96,14 @@ resource "aws_instance" "tcp-ec2" {
   vpc_security_group_ids = [aws_security_group.tcp-sg.id]
   subnet_id = aws_subnet.tcp-sub.id
 
+  tags = {
+    Name = "tcp-ec2"
+  }
+
   connection {
     type = "ssh"
     user = "ubuntu"
-    private_key = file("~/.ssh/id_rsa")
+    private_key = file("id_rsa")
     host = self.public_ip
   }
 
@@ -114,7 +118,7 @@ resource "aws_instance" "tcp-ec2" {
       "sudo apt update -y",
       "sudo apt-get install -y python3-pip",
       "cd /home/ubuntu",
-      "sudo pip3 install -y flask",
+      "sudo apt install python3-flask -y",
       "sudo python3 app.py"
     ]
   }
